@@ -86,7 +86,24 @@ AC_CHECK_FUNCS([memset])
 
 PKG_CHECK_MODULES(OPENSSL, [openssl >= 0.9.8])
 PKG_CHECK_MODULES(EFIVAR, [efivar >= 0.12])
-PKG_CHECK_MODULES(LIBKEYUTILS, [libkeyutils >= 1.5])
+
+have_keyutils=no
+PKG_CHECK_MODULES([LIBKEYUTILS], [libkeyutils >= 1.5],
+		 [have_keyutils=yes],
+		 [have_keyutils=no])
+
+if test "x$have_keyutils" = "xyes"; then
+	AC_DEFINE([HAVE_KEYUTILS], 1,
+		  [Define to 1 if libkeyutils is available])
+else
+	AC_MSG_WARN([libkeyutils not found; kernel keyring duplicate checks will be disabled])
+	LIBKEYUTILS_CFLAGS=""
+	LIBKEYUTILS_LIBS=""
+fi
+
+AC_SUBST([LIBKEYUTILS_CFLAGS])
+AC_SUBST([LIBKEYUTILS_LIBS])
+AM_CONDITIONAL([HAVE_LIBKEYUTILS], [test "x$have_keyutils" = "xyes"])
 
 AC_ARG_WITH([bash-completion-dir],
     AS_HELP_STRING([--with-bash-completion-dir[=PATH]],

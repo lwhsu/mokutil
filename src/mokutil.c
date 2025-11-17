@@ -29,6 +29,8 @@
  * version.  If you delete this exception statement from all source
  * files in the program, then also delete it here.
  */
+#include "config.h"
+
 #include <dirent.h>
 #include <errno.h>
 #include <stdio.h>
@@ -162,7 +164,7 @@ print_help ()
 	printf ("  --mok, -m\t\t\t\tManipulate the MOK list\n");
 	printf ("  --mokx, -X\t\t\t\tManipulate the MOK blacklist\n");
 	printf ("  --ca-check\t\t\t\tCheck if CA of the key is enrolled/blocked\n");
-	printf ("  --ignore-keyring\t\t\tDon't check if the key is the kernel keyring\n");
+	printf ("  --ignore-keyring\t\t\tDon't check the kernel keyring (built with libkeyutils only)\n");
 	printf ("  --short\t\t\t\tWhen listing keys print them in a concise form\n");
 	printf ("  --all, -a\t\t\t\tWhen listing keys print all databases\n");
 }
@@ -1856,7 +1858,11 @@ main (int argc, char *argv[])
 	int sb_check;
 
 	force_ca_check = 0;
+#ifdef HAVE_KEYUTILS
 	check_keyring = 1;
+#else
+	check_keyring = 0;
+#endif
 	opt_verbose_listing = 1;
 
 	while (1) {
@@ -2043,7 +2049,11 @@ main (int argc, char *argv[])
 			} else if (strcmp (option, "ca-check") == 0) {
 				force_ca_check = 1;
 			} else if (strcmp (option, "ignore-keyring") == 0) {
+#ifdef HAVE_KEYUTILS
 				check_keyring = 0;
+#else
+				fprintf (stderr, "Warning: built without libkeyutils; kernel keyring checks are unavailable\n");
+#endif
 			} else if (strcmp (option, "short") == 0) {
 				opt_verbose_listing = 0;
 			}

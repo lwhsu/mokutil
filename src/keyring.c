@@ -29,15 +29,18 @@
  * files in the program, then also delete it here.
  */
 
+#include "config.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
 #include <string.h>
 
-#include <keyutils.h>
-
 #include "keyring.h"
 
+#ifdef HAVE_KEYUTILS
+#include <keyutils.h>
+#endif
 /**
  * Match the x509v3 Subject Key ID in the descriptions of the kernel built-in
  * trusted keys keyring
@@ -50,6 +53,7 @@
 int
 match_skid_in_trusted_keyring (const char *skid)
 {
+#ifdef HAVE_KEYUTILS
 	key_serial_t ring_id, key_id, *key_ptr;
 	void *keylist = NULL;
 	int count;
@@ -107,5 +111,9 @@ out:
 		free(keylist);
 
 	return ret;
-
+#else
+	/* Kernel keyring support is not available without libkeyutils */
+	errno = ENOSYS;
+	return -1;
+#endif
 }

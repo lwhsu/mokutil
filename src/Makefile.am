@@ -2,14 +2,17 @@ bin_PROGRAMS    = mokutil
 
 mokutil_CFLAGS  = $(OPENSSL_CFLAGS)	\
 		  $(EFIVAR_CFLAGS)	\
-		  $(LIBKEYUTILS_CFLAGS)	\
 		  $(WARNINGFLAGS_C)	\
 		  -DVERSION="\"$(VERSION)\""
 
 mokutil_LDADD   = $(OPENSSL_LIBS)	\
 		  $(EFIVAR_LIBS)	\
-		  $(LIBKEYUTILS_LIBS)	\
 		  -lcrypt
+
+if HAVE_LIBKEYUTILS
+mokutil_CFLAGS  += $(LIBKEYUTILS_CFLAGS)
+mokutil_LDADD   += $(LIBKEYUTILS_LIBS)
+endif
 
 mokutil_SOURCES = signature.h \
 		  efi_hash.h \

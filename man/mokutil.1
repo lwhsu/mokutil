@@ -214,7 +214,8 @@ Check if the CA of the given key is already enrolled or blocked in the key
 databases.
 .TP
 \fB--ignore-keyring\fR
-Ignore the kernel builtin trusted keys keyring check when enrolling a key into MokList
+Ignore the kernel builtin trusted keys keyring check when enrolling a key into MokList.
+This option has effect only when mokutil is built with libkeyutils support.
 .TP
 \fB--trust-mok\fR
 Trust MOK keys within the kernel keyring
