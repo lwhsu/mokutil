@@ -39,12 +39,19 @@
 #include <strings.h>
 #include <unistd.h>
 #include <getopt.h>
+#ifdef HAVE_SHADOW_H
 #include <shadow.h>
+#endif
+#ifdef HAVE_PWD_H
+#include <pwd.h>
+#endif
 #include <sys/time.h>
 
 #include <openssl/sha.h>
 
+#ifdef HAVE_CRYPT_H
 #include <crypt.h>
+#endif
 #include <efivar.h>
 
 #include "mokutil.h"
@@ -437,6 +444,7 @@ get_pw_hash_from_file (const char *file, pw_crypt_t *pw_crypt)
 static int
 get_password_from_shadow (pw_crypt_t *pw_crypt)
 {
+#ifdef HAVE_SHADOW_H
 	struct spwd *pw_ent;
 
 	pw_ent = getspnam ("root");
@@ -447,6 +455,20 @@ get_password_from_shadow (pw_crypt_t *pw_crypt)
 		return -1;
 
 	return 0;
+#elif defined(HAVE_PWD_H)
+	struct passwd *pw_ent;
+
+	pw_ent = getpwnam ("root");
+	if (!pw_ent || !pw_ent->pw_passwd)
+		return -1;
+
+	if (decode_pass (pw_ent->pw_passwd, pw_crypt) < 0)
+		return -1;
+
+	return 0;
+#else
+	return -1;
+#endif
 }
 
 static int

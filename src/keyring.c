@@ -113,6 +113,7 @@ out:
 	return ret;
 #else
 	/* Kernel keyring support is not available without libkeyutils */
+	(void)skid;
 	errno = ENOSYS;
 	return -1;
 #endif
