@@ -5,6 +5,8 @@ mokutil_CFLAGS  = $(OPENSSL_CFLAGS)	\
 		  $(WARNINGFLAGS_C)	\
 		  -DVERSION="\"$(VERSION)\""
 
+mokutil_LDFLAGS = $(EFIVAR_RPATH_FLAGS)
+
 mokutil_LDADD   = $(OPENSSL_LIBS)	\
 		  $(EFIVAR_LIBS)	\
 		  -lcrypt

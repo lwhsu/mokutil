@@ -86,6 +86,13 @@ AC_CHECK_FUNCS([memset getspnam getpwnam])
 
 PKG_CHECK_MODULES(OPENSSL, [openssl >= 0.9.8])
 PKG_CHECK_MODULES(EFIVAR, [efivar >= 0.12])
+EFIVAR_LIBDIR=$($PKG_CONFIG --variable=libdir efivar 2>/dev/null)
+AS_IF([test -n "$EFIVAR_LIBDIR"], [
+	EFIVAR_RPATH_FLAGS="-Wl,-rpath,$EFIVAR_LIBDIR"
+], [
+	EFIVAR_RPATH_FLAGS=""
+])
+AC_SUBST([EFIVAR_RPATH_FLAGS])
 
 have_keyutils=no
 PKG_CHECK_MODULES([LIBKEYUTILS], [libkeyutils >= 1.5],
